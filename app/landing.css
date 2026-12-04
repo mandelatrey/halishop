@@ -640,7 +640,7 @@
 }
 :root[data-theme=light] .lp-h2-light { color: #ffffff; }
 
-/* Silver foil shine (FoilCard). --mx / --my run -1..1 from phone tilt,
+/* Silver foil shine (FoilCard). --mx / --my run -1..1 from touch, tilt,
    the mouse, or scroll position; the layers slide against each other. */
 .lp-foil {
   --mx: 0;
@@ -648,6 +648,7 @@
   position: relative;
   overflow: hidden;
   isolation: isolate;
+  touch-action: pan-y; /* a sideways drag moves the shine, never the page */
 }
 .lp-foil-sheen,
 .lp-foil-glint {
@@ -657,41 +658,45 @@
   pointer-events: none;
   z-index: 2;
 }
-/* Brushed silver bands: darken the light surface into a metallic ripple */
+/* Brushed silver bands. On the light surface they darken (multiply) into a
+   metallic ripple with a faint cool/lilac cast, separated by bright gaps. */
 .lp-foil-sheen {
   background:
-    repeating-linear-gradient(90deg, rgb(120 128 140 / 0.05) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgb(110 118 132 / 0.07) 0 1px, transparent 1px 3px),
     linear-gradient(
       115deg,
-      transparent 18%,
-      rgb(176 184 198 / 0.55) 28%,
-      rgb(255 255 255 / 0) 36%,
-      rgb(196 190 212 / 0.45) 46%,
-      rgb(160 170 186 / 0.6) 52%,
-      rgb(255 255 255 / 0) 60%,
-      rgb(186 200 210 / 0.45) 72%,
-      transparent 82%
+      rgb(255 255 255 / 0) 10%,
+      rgb(150 160 178 / 0.85) 20%,
+      rgb(255 255 255 / 0) 27%,
+      rgb(255 255 255 / 0) 33%,
+      rgb(178 168 206 / 0.7) 40%,
+      rgb(132 144 164 / 0.95) 46%,
+      rgb(168 196 210 / 0.7) 52%,
+      rgb(255 255 255 / 0) 59%,
+      rgb(255 255 255 / 0) 66%,
+      rgb(146 156 176 / 0.8) 74%,
+      rgb(255 255 255 / 0) 82%
     );
-  background-size: 100% 100%, 320% 320%;
+  background-size: 100% 100%, 300% 300%;
   background-position:
     0 0,
-    calc(50% + var(--mx) * 45%) calc(50% + var(--my) * 45%);
+    calc(50% + var(--mx) * 50%) calc(50% + var(--my) * 50%);
   mix-blend-mode: multiply;
-  opacity: 0.55;
+  opacity: 0.75;
 }
 /* Specular streak + hotspot: lights up the dark shot and the bubble */
 .lp-foil-glint {
   background:
     radial-gradient(
       60% 50% at calc(50% + var(--mx) * 55%) calc(40% + var(--my) * 55%),
-      rgb(255 255 255 / 0.35),
+      rgb(255 255 255 / 0.4),
       rgb(255 255 255 / 0) 70%
     ),
     linear-gradient(
       115deg,
       transparent 40%,
       rgb(230 236 245 / 0) 44%,
-      rgb(255 255 255 / 0.7) 50%,
+      rgb(255 255 255 / 0.8) 50%,
       rgb(230 236 245 / 0) 56%,
       transparent 60%
     );
@@ -705,4 +710,11 @@
 :root[data-theme=dark] .lp-foil-sheen { mix-blend-mode: screen; opacity: 0.18; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme=light]) .lp-foil-sheen { mix-blend-mode: screen; opacity: 0.18; }
+}
+
+/* No sideways panning or rubber-banding on the landing page */
+html:has(.lp),
+html:has(.lp) body {
+  overflow-x: clip;
+  overscroll-behavior-x: none;
 }
