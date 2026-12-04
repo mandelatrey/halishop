@@ -639,3 +639,70 @@
   :root:not([data-theme=dark]) .lp-h2-light { color: #ffffff; }
 }
 :root[data-theme=light] .lp-h2-light { color: #ffffff; }
+
+/* Silver foil shine (FoilCard). --mx / --my run -1..1 from phone tilt,
+   the mouse, or scroll position; the layers slide against each other. */
+.lp-foil {
+  --mx: 0;
+  --my: 0;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.lp-foil-sheen,
+.lp-foil-glint {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+}
+/* Brushed silver bands: darken the light surface into a metallic ripple */
+.lp-foil-sheen {
+  background:
+    repeating-linear-gradient(90deg, rgb(120 128 140 / 0.05) 0 1px, transparent 1px 3px),
+    linear-gradient(
+      115deg,
+      transparent 18%,
+      rgb(176 184 198 / 0.55) 28%,
+      rgb(255 255 255 / 0) 36%,
+      rgb(196 190 212 / 0.45) 46%,
+      rgb(160 170 186 / 0.6) 52%,
+      rgb(255 255 255 / 0) 60%,
+      rgb(186 200 210 / 0.45) 72%,
+      transparent 82%
+    );
+  background-size: 100% 100%, 320% 320%;
+  background-position:
+    0 0,
+    calc(50% + var(--mx) * 45%) calc(50% + var(--my) * 45%);
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+}
+/* Specular streak + hotspot: lights up the dark shot and the bubble */
+.lp-foil-glint {
+  background:
+    radial-gradient(
+      60% 50% at calc(50% + var(--mx) * 55%) calc(40% + var(--my) * 55%),
+      rgb(255 255 255 / 0.35),
+      rgb(255 255 255 / 0) 70%
+    ),
+    linear-gradient(
+      115deg,
+      transparent 40%,
+      rgb(230 236 245 / 0) 44%,
+      rgb(255 255 255 / 0.7) 50%,
+      rgb(230 236 245 / 0) 56%,
+      transparent 60%
+    );
+  background-size: 100% 100%, 260% 260%;
+  background-repeat: no-repeat;
+  background-position:
+    0 0,
+    calc(50% - var(--mx) * 45%) calc(50% - var(--my) * 45%);
+  mix-blend-mode: soft-light;
+}
+:root[data-theme=dark] .lp-foil-sheen { mix-blend-mode: screen; opacity: 0.18; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) .lp-foil-sheen { mix-blend-mode: screen; opacity: 0.18; }
+}

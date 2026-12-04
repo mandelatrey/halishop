@@ -5,6 +5,7 @@ import Link from "next/link";
 import "./landing.css";
 import LandingMotion from "./LandingMotion";
 import ClothGrid from "./ClothGrid";
+import FoilCard from "./FoilCard";
 import ReadTicks from "@/components/ReadTicks";
 
 export const metadata: Metadata = {
@@ -287,7 +288,7 @@ export default function Landing() {
               <p>Batch-generate a whole drop. Switch each card between Default, Scarcity and Restock captions.</p>
             </article>
 
-            <article className="lp-fcard">
+            <FoilCard className="lp-fcard">
               <div className="lp-fshot">
                 <div className="lp-ui lp-ui-wa">
                   <div className="lp-bubble lp-bubble-static">
@@ -301,7 +302,7 @@ export default function Landing() {
               </div>
               <h3>WhatsApp handoff</h3>
               <p>Orders arrive pre-written with product, size, code and delivery details. Nothing lost in the chat.</p>
-            </article>
+            </FoilCard>
           </div>
 
           <div className="lp-small-grid">
