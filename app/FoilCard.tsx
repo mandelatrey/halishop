@@ -2,10 +2,6 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 
-type OrientationPermissionAPI = {
-  requestPermission?: () => Promise<"granted" | "denied">;
-};
-
 const RANGE_DEG = 22; // tilt (degrees) that sweeps the shine edge to edge
 
 const clamp = (v: number) => Math.max(-1, Math.min(1, v));
@@ -13,12 +9,13 @@ const clamp = (v: number) => Math.max(-1, Math.min(1, v));
 /**
  * A card with a silver-foil shine that follows how the phone is held.
  *
- * Inputs, in order of preference:
- *  - device orientation (Android straight away; iOS after the visitor taps the
- *    card once, since Safari only shows its motion prompt from a tap),
+ * Inputs, in order of preference (none of them ask for permission):
+ *  - a finger on the card: the shine follows it, including while scrolling,
+ *    and eases back when it lifts,
+ *  - device orientation where the browser gives it freely (Android; iOS
+ *    gates it behind a prompt, so it is never requested),
  *  - the mouse position on desktop,
- *  - the card's scroll position as a fallback, so the foil still moves on
- *    phones that haven't granted motion access.
+ *  - the card's scroll position, so the foil still drifts with no input.
  *
  * The position is written as `--mx` / `--my` (-1..1) on the card and the CSS
  * does the rest. Reduced motion leaves a still, centred sheen.
@@ -40,6 +37,7 @@ export default function FoilCard({
     const target = { x: 0, y: 0 };
     const cur = { x: 0, y: 0 };
     let source: "scroll" | "pointer" | "tilt" = "scroll";
+    let touching = false;
     let visible = false;
     let raf = 0;
 
@@ -60,7 +58,7 @@ export default function FoilCard({
     };
 
     const onScroll = () => {
-      if (source !== "scroll" || !visible) return;
+      if (touching || source !== "scroll" || !visible) return;
       const r = el.getBoundingClientRect();
       const vh = window.innerHeight || 1;
       // -1 when the card enters at the bottom, +1 as it leaves at the top
@@ -85,6 +83,7 @@ export default function FoilCard({
       base.y += (y - base.y) * 0.01;
 
       source = "tilt";
+      if (touching) return;
       target.x = clamp((x - base.x) / RANGE_DEG);
       target.y = clamp((y - base.y) / RANGE_DEG);
       kick();
@@ -105,14 +104,25 @@ export default function FoilCard({
       kick();
     };
 
-    // iOS: motion access can only be requested from a tap.
-    const DOE = (typeof DeviceOrientationEvent !== "undefined"
-      ? DeviceOrientationEvent
-      : undefined) as unknown as OrientationPermissionAPI | undefined;
-    const needsPermission = typeof DOE?.requestPermission === "function";
-    const onTap = () => {
-      if (!needsPermission || source === "tilt") return;
-      DOE!.requestPermission!().catch(() => {});
+    // Touch listeners (passive) rather than pointer events: pointer events
+    // are cancelled once the page starts scrolling, touch events keep coming.
+    const fromTouch = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (!t) return;
+      const r = el.getBoundingClientRect();
+      touching = true;
+      // Exaggerate a little so a short drag sweeps the whole card
+      target.x = clamp((((t.clientX - r.left) / r.width) * 2 - 1) * 1.3);
+      target.y = clamp((((t.clientY - r.top) / r.height) * 2 - 1) * 1.3);
+      kick();
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      if (e.touches.length) return;
+      touching = false;
+      target.x = 0;
+      target.y = 0;
+      if (source === "scroll") onScroll();
+      kick();
     };
 
     const io = new IntersectionObserver(([entry]) => {
@@ -128,7 +138,10 @@ export default function FoilCard({
     window.addEventListener("scroll", onScroll, { passive: true });
     el.addEventListener("pointermove", onPointerMove);
     el.addEventListener("pointerleave", onPointerLeave);
-    el.addEventListener("click", onTap);
+    el.addEventListener("touchstart", fromTouch, { passive: true });
+    el.addEventListener("touchmove", fromTouch, { passive: true });
+    el.addEventListener("touchend", onTouchEnd, { passive: true });
+    el.addEventListener("touchcancel", onTouchEnd, { passive: true });
 
     return () => {
       io.disconnect();
@@ -137,7 +150,10 @@ export default function FoilCard({
       window.removeEventListener("scroll", onScroll);
       el.removeEventListener("pointermove", onPointerMove);
       el.removeEventListener("pointerleave", onPointerLeave);
-      el.removeEventListener("click", onTap);
+      el.removeEventListener("touchstart", fromTouch);
+      el.removeEventListener("touchmove", fromTouch);
+      el.removeEventListener("touchend", onTouchEnd);
+      el.removeEventListener("touchcancel", onTouchEnd);
     };
   }, []);
 
