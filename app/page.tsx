@@ -250,7 +250,7 @@ export default function Landing() {
           </div>
 
           <div className="lp-feature-grid">
-            <article className="lp-fcard">
+            <FoilCard className="lp-fcard">
               <div className="lp-fshot">
                 <div className="lp-mini-cards">
                   <div className="lp-mini-card">
@@ -269,9 +269,9 @@ export default function Landing() {
               </div>
               <h3>Status cards in your brand</h3>
               <p>Your logo, palette and frame on every card. Download as PNG for WhatsApp, Instagram or TikTok.</p>
-            </article>
+            </FoilCard>
 
-            <article className="lp-fcard">
+            <FoilCard className="lp-fcard">
               <div className="lp-fshot">
                 <div className="lp-ui">
                   <div className="lp-ui-k">Caption</div>
@@ -286,7 +286,7 @@ export default function Landing() {
               </div>
               <h3>Drops with captions</h3>
               <p>Batch-generate a whole drop. Switch each card between Default, Scarcity and Restock captions.</p>
-            </article>
+            </FoilCard>
 
             <FoilCard className="lp-fcard">
               <div className="lp-fshot">
@@ -307,10 +307,10 @@ export default function Landing() {
 
           <div className="lp-small-grid">
             {SMALL_FEATURES.map((f) => (
-              <div key={f.title} className="lp-small">
+              <FoilCard as="div" key={f.title} className="lp-small">
                 <h3>{f.title}</h3>
                 <p>{f.body}</p>
-              </div>
+              </FoilCard>
             ))}
           </div>
         </div>

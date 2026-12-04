@@ -21,9 +21,11 @@ const clamp = (v: number) => Math.max(-1, Math.min(1, v));
  * does the rest. Reduced motion leaves a still, centred sheen.
  */
 export default function FoilCard({
+  as: Tag = "article",
   className = "",
   children,
 }: {
+  as?: "article" | "div";
   className?: string;
   children: ReactNode;
 }) {
@@ -158,10 +160,11 @@ export default function FoilCard({
   }, []);
 
   return (
-    <article ref={ref} className={`${className} lp-foil`}>
+    <Tag ref={ref} className={`${className} lp-foil`}>
       {children}
       <span className="lp-foil-sheen" aria-hidden />
       <span className="lp-foil-glint" aria-hidden />
-    </article>
+      <span className="lp-foil-rim" aria-hidden />
+    </Tag>
   );
 }

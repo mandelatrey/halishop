@@ -641,75 +641,97 @@
 :root[data-theme=light] .lp-h2-light { color: #ffffff; }
 
 /* Silver foil shine (FoilCard). --mx / --my run -1..1 from touch, tilt,
-   the mouse, or scroll position; the layers slide against each other. */
+   the mouse, or scroll position. Three layers share one geometry, so they
+   move as a single reflection:
+   - sheen: a soft shadow that trails the highlight (what makes it read as
+     metal on a light surface, where white alone would vanish),
+   - glint: one thin specular line with a faint cool/warm fringe,
+   - rim:   the edge catching the same light. */
 .lp-foil {
   --mx: 0;
   --my: 0;
+  --foil-pos: calc(50% + var(--mx) * 50%) calc(50% + var(--my) * 50%);
+  --foil-size: 300% 300%;
+  --foil-shadow: 0.9;      /* sheen strength */
+  --foil-shadow-blend: multiply;
+  --foil-light: 1;         /* glint strength */
+  --foil-rim-dark: rgb(150 158 172 / 0.55);
   position: relative;
   overflow: hidden;
   isolation: isolate;
   touch-action: pan-y; /* a sideways drag moves the shine, never the page */
 }
 .lp-foil-sheen,
-.lp-foil-glint {
+.lp-foil-glint,
+.lp-foil-rim {
   position: absolute;
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
   z-index: 2;
+  background-size: var(--foil-size);
+  background-position: var(--foil-pos);
+  background-repeat: no-repeat;
 }
-/* Brushed silver bands. On the light surface they darken (multiply) into a
-   metallic ripple with a faint cool/lilac cast, separated by bright gaps. */
 .lp-foil-sheen {
-  background:
-    repeating-linear-gradient(90deg, rgb(110 118 132 / 0.07) 0 1px, transparent 1px 3px),
-    linear-gradient(
-      115deg,
-      rgb(255 255 255 / 0) 10%,
-      rgb(150 160 178 / 0.85) 20%,
-      rgb(255 255 255 / 0) 27%,
-      rgb(255 255 255 / 0) 33%,
-      rgb(178 168 206 / 0.7) 40%,
-      rgb(132 144 164 / 0.95) 46%,
-      rgb(168 196 210 / 0.7) 52%,
-      rgb(255 255 255 / 0) 59%,
-      rgb(255 255 255 / 0) 66%,
-      rgb(146 156 176 / 0.8) 74%,
-      rgb(255 255 255 / 0) 82%
-    );
-  background-size: 100% 100%, 300% 300%;
-  background-position:
-    0 0,
-    calc(50% + var(--mx) * 50%) calc(50% + var(--my) * 50%);
-  mix-blend-mode: multiply;
-  opacity: 0.75;
+  background-image: linear-gradient(
+    115deg,
+    transparent 32%,
+    rgb(222 226 233 / 0.5) 41%,
+    rgb(196 202 214 / 0.75) 47.5%,
+    rgb(255 255 255 / 0) 49.6%,
+    transparent 52%,
+    rgb(230 228 238 / 0.35) 56%,
+    transparent 64%
+  );
+  mix-blend-mode: var(--foil-shadow-blend);
+  opacity: var(--foil-shadow);
 }
-/* Specular streak + hotspot: lights up the dark shot and the bubble */
 .lp-foil-glint {
-  background:
+  background-image:
     radial-gradient(
-      60% 50% at calc(50% + var(--mx) * 55%) calc(40% + var(--my) * 55%),
-      rgb(255 255 255 / 0.4),
+      55% 45% at calc(50% + var(--mx) * 50%) calc(45% + var(--my) * 50%),
+      rgb(255 255 255 / 0.14),
       rgb(255 255 255 / 0) 70%
     ),
     linear-gradient(
       115deg,
-      transparent 40%,
-      rgb(230 236 245 / 0) 44%,
-      rgb(255 255 255 / 0.8) 50%,
-      rgb(230 236 245 / 0) 56%,
-      transparent 60%
+      transparent 46.5%,
+      rgb(190 214 255 / 0.1) 48.2%,
+      rgb(255 255 255 / 0.42) 49.7%,
+      rgb(255 255 255 / 0.5) 50%,
+      rgb(255 255 255 / 0.42) 50.3%,
+      rgb(255 222 238 / 0.1) 51.8%,
+      transparent 53.5%
     );
-  background-size: 100% 100%, 260% 260%;
-  background-repeat: no-repeat;
-  background-position:
-    0 0,
-    calc(50% - var(--mx) * 45%) calc(50% - var(--my) * 45%);
-  mix-blend-mode: soft-light;
+  background-size: 100% 100%, var(--foil-size);
+  background-position: 0 0, var(--foil-pos);
+  mix-blend-mode: screen;
+  opacity: var(--foil-light);
 }
-:root[data-theme=dark] .lp-foil-sheen { mix-blend-mode: screen; opacity: 0.18; }
+.lp-foil-rim {
+  padding: 1px;
+  background-image: linear-gradient(
+    115deg,
+    transparent 38%,
+    var(--foil-rim-dark) 45%,
+    rgb(255 255 255 / 0.95) 50%,
+    var(--foil-rim-dark) 55%,
+    transparent 62%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* Dark surfaces: no shadow to trail (it would vanish), a quieter line */
+.lp-small.lp-foil {
+  --foil-shadow: 0;
+  --foil-light: 0.7;
+  --foil-rim-dark: rgb(255 255 255 / 0.1);
+}
+:root[data-theme=dark] .lp-fcard.lp-foil { --foil-shadow: 0; --foil-light: 0.6; --foil-rim-dark: rgb(255 255 255 / 0.15); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme=light]) .lp-foil-sheen { mix-blend-mode: screen; opacity: 0.18; }
+  :root:not([data-theme=light]) .lp-fcard.lp-foil { --foil-shadow: 0; --foil-light: 0.6; --foil-rim-dark: rgb(255 255 255 / 0.15); }
 }
 
 /* No sideways panning or rubber-banding on the landing page */
